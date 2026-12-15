@@ -4,7 +4,7 @@ PF.registerExtension({
   color: '#8b5cf6',
   prefix: 'et_',
   category: 'Entités avancées',
-  place: 'Entités',
+  place: 'Variables',
   skript: 'non',
   blocks({ mk, dd, f, jv, A }) {
     const E='v:ENTITY:Entity|Player|String', I='v:ITEM:Item|String', B='v:BLOCK:Block|String';
@@ -44,9 +44,37 @@ PF.registerExtension({
     mk('et_equipment_get',{out:'Item',lines:[['équipement %2 de %1',[E,slot]]],j:b=>[`HEntityTools.equipmentGet(${jv(b,'ENTITY','Any')},${JSON.stringify(f(b,'SLOT'))})`,A]});
     mk('et_equipment_set',{lines:[['équiper %1 avec l’objet %3 sur %2',[E,slot,I]]],j:b=>`HEntityTools.equipmentSet(${jv(b,'ENTITY','Any')},${JSON.stringify(f(b,'SLOT'))},${jv(b,'ITEM','Any')});\n`});
   },
-  toolbox({ b, lbl, T, Nm }) {
-    return [lbl('Conversions'),b('et_player_entity'),b('et_entity_player'),b('et_item_blockdata'),b('et_block_item'),b('et_string_entity',{TEXT:T('UUID') }),b('et_string_player',{TEXT:T('pseudo') }),b('et_string_item',{TEXT:T('DIAMOND') }),b('et_string_block',{TEXT:T('world;100;64;-20') }),b('et_entity_string'),b('et_item_string'),b('et_block_string'),lbl('Entités'),b('et_entity_name'),b('et_entity_set_name'),b('et_entity_flag'),b('et_entity_set_flag'),b('et_entity_remove'),lbl('Santé, attributs et effets'),b('et_health'),b('et_set_health',{VALUE:Nm(20)}),b('et_attribute',{TEXT:T('MAX_HEALTH')}),b('et_set_attribute',{TEXT:T('MAX_HEALTH'),VALUE:Nm(40)}),b('et_add_effect',{TEXT:T('SPEED'),VALUE:Nm(200),LEVEL:Nm(1)}),b('et_remove_effect',{TEXT:T('SPEED')}),b('et_clear_effects'),b('et_has_effect',{TEXT:T('SPEED')}),lbl('Inventaires et équipement'),b('et_inventory_size'),b('et_inventory_get',{VALUE:Nm(0)}),b('et_inventory_set',{VALUE:Nm(0),ITEM:T('DIAMOND')}),b('et_inventory_add',{ITEM:T('DIAMOND')}),b('et_inventory_clear'),b('et_equipment_get'),b('et_equipment_set',{ITEM:T('DIAMOND_HELMET')})];
+  toolbox({ b, lbl, cat, T, Nm }) {
+    return [
+      cat('Conversions', '#8b5cf6', [
+        b('et_player_entity'), b('et_entity_player'),
+        b('et_item_blockdata'), b('et_block_item'),
+        b('et_string_entity', { TEXT: T('UUID') }),
+        b('et_string_player', { TEXT: T('pseudo') }),
+        b('et_string_item', { TEXT: T('DIAMOND') }),
+        b('et_string_block', { TEXT: T('world;100;64;-20') }),
+        b('et_entity_string'), b('et_item_string'), b('et_block_string')
+      ]),
+      cat('Entités avancées', '#8b5cf6', [
+        lbl('Entités'),
+        b('et_entity_name'), b('et_entity_set_name'), b('et_entity_flag'),
+        b('et_entity_set_flag'), b('et_entity_remove'),
+        lbl('Santé, attributs et effets'),
+        b('et_health'), b('et_set_health', { VALUE: Nm(20) }),
+        b('et_attribute', { TEXT: T('MAX_HEALTH') }),
+        b('et_set_attribute', { TEXT: T('MAX_HEALTH'), VALUE: Nm(40) }),
+        b('et_add_effect', { TEXT: T('SPEED'), VALUE: Nm(200), LEVEL: Nm(1) }),
+        b('et_remove_effect', { TEXT: T('SPEED') }), b('et_clear_effects'),
+        b('et_has_effect', { TEXT: T('SPEED') }),
+        lbl('Inventaires et équipement'),
+        b('et_inventory_size'), b('et_inventory_get', { VALUE: Nm(0) }),
+        b('et_inventory_set', { VALUE: Nm(0), ITEM: T('DIAMOND') }),
+        b('et_inventory_add', { ITEM: T('DIAMOND') }), b('et_inventory_clear'),
+        b('et_equipment_get'), b('et_equipment_set', { ITEM: T('DIAMOND_HELMET') })
+      ])
+    ];
   },
+
   java: {
     HEntityTools: `package __PKG__;
 import org.bukkit.*;import org.bukkit.attribute.*;import org.bukkit.block.Block;import org.bukkit.entity.*;import org.bukkit.inventory.*;import org.bukkit.potion.*;import java.util.*;
