@@ -23,6 +23,10 @@ PF.registerExtension({
     mk('et_entity_string',{out:'String',lines:[['UUID de l’entité %1 en texte',[E]]],j:b=>[`HEntityTools.entityToString(${jv(b,'ENTITY','Any')})`,A]});
     mk('et_item_string',{out:'String',lines:[['identifiant de l’objet %1 en texte',[I]]],j:b=>[`HEntityTools.itemToString(${jv(b,'ITEM','Any')})`,A]});
     mk('et_block_string',{out:'String',lines:[['coordonnées du bloc %1 en texte',[B]]],j:b=>[`HEntityTools.blockToString(${jv(b,'BLOCK','Any')})`,A]});
+    // Positions : les blocs joueur correspondants existent déjà dans Monde/Joueur.
+    mk('et_entity_location',{out:'Location',tip:'Pour les joueurs, utilisez le bloc natif « position de joueur » (mc_loc_of).',lines:[['position de l’entité (hors joueur) %1',[ 'v:ENTITY:Entity' ]]],j:b=>[`HEntityTools.entityLocation(${jv(b,'ENTITY','Any')})`,A]});
+    mk('et_entity_teleport',{tip:'Téléporte une entité non-joueur. Pour un joueur, utilisez le bloc natif « téléporter joueur à ».',lines:[['téléporter l’entité (hors joueur) %1 à la position %2',['v:ENTITY:Entity','v:LOCATION:Location']]],j:b=>`HEntityTools.teleportEntity(${jv(b,'ENTITY','Any')},${jv(b,'LOCATION','Location')});\\n`});
+    mk('et_drop_item_at',{lines:[['faire apparaître l’objet %1 à la position %2',[I,'v:LOCATION:Location']]],j:b=>`HEntityTools.dropItemAt(${jv(b,'ITEM','Any')},${jv(b,'LOCATION','Location')});\\n`});
     mk('et_entity_name',{out:'String',lines:[['nom personnalisé de l’entité %1',[E]]],j:expr('customName')});
     mk('et_entity_set_name',{lines:[['définir le nom personnalisé de %1 à %2',[E,S]]],j:b=>`HEntityTools.setCustomName(${jv(b,'ENTITY','Any')},${jv(b,'TEXT','String')});\n`});
     mk('et_entity_flag',{out:'Boolean',lines:[['l’entité %1 est %2',[E,flag]]],j:b=>[`HEntityTools.flag(${jv(b,'ENTITY','Any')},${JSON.stringify(f(b,'FLAG'))})`,A]});
@@ -44,7 +48,7 @@ PF.registerExtension({
     mk('et_equipment_get',{out:'Item',lines:[['équipement %2 de %1',[E,slot]]],j:b=>[`HEntityTools.equipmentGet(${jv(b,'ENTITY','Any')},${JSON.stringify(f(b,'SLOT'))})`,A]});
     mk('et_equipment_set',{lines:[['équiper %1 avec l’objet %3 sur %2',[E,slot,I]]],j:b=>`HEntityTools.equipmentSet(${jv(b,'ENTITY','Any')},${JSON.stringify(f(b,'SLOT'))},${jv(b,'ITEM','Any')});\n`});
   },
-  toolbox({ b, lbl, cat, T, Nm }) {
+  toolbox({ b, lbl, cat, T, Nm, LOC }) {
     return [
       cat('Conversions', '#8b5cf6', [
         b('et_player_entity'), b('et_entity_player'),
@@ -54,6 +58,11 @@ PF.registerExtension({
         b('et_string_item', { TEXT: T('DIAMOND') }),
         b('et_string_block', { TEXT: T('world;100;64;-20') }),
         b('et_entity_string'), b('et_item_string'), b('et_block_string')
+      ]),
+      cat('Positions', '#8b5cf6', [
+        b('et_entity_location'),
+        b('et_entity_teleport', { LOCATION: LOC }),
+        b('et_drop_item_at', { ITEM: T('DIAMOND'), LOCATION: LOC })
       ]),
       cat('Entités avancées', '#8b5cf6', [
         lbl('Entités'),
@@ -88,6 +97,10 @@ public final class HEntityTools {
  public static String entityToString(Object o){Entity e=H.entity(o);return e==null?"":e.getUniqueId().toString();}
  public static String itemToString(Object o){ItemStack i=H.item(o);return i.getType().isAir()?"":i.getType().getKey().toString();}
  public static String blockToString(Object o){if(!(o instanceof Block b))return "";return b.getWorld().getName()+";"+b.getX()+";"+b.getY()+";"+b.getZ();}
+ // Les joueurs ont déjà leurs blocs natifs de position et téléportation.
+ public static Location entityLocation(Object o){Entity e=H.entity(o);return e==null||e instanceof Player?null:e.getLocation().clone();}
+ public static void teleportEntity(Object o,Object destination){Entity e=H.entity(o);Location l=H.loc(destination);if(e!=null&&!(e instanceof Player)&&l!=null&&l.getWorld()!=null)e.teleport(l);}
+ public static void dropItemAt(Object item,Object destination){Location l=H.loc(destination);ItemStack stack=H.item(item);if(l!=null&&l.getWorld()!=null&&stack!=null&&!stack.getType().isAir())l.getWorld().dropItemNaturally(l,stack.clone());}
  public static String customName(Object o){Entity e=H.entity(o);return e==null||e.getCustomName()==null?"":e.getCustomName();}
  public static void setCustomName(Object o,String n){Entity e=H.entity(o);if(e!=null)e.setCustomName(n==null||n.isBlank()?null:n);}
  public static boolean flag(Object o,String f){Entity e=H.entity(o);if(e==null)return false;return switch(f){case "INVULNERABLE"->e.isInvulnerable();case "SILENT"->e.isSilent();case "GLOWING"->e.isGlowing();case "GRAVITY"->e.hasGravity();default->false;};}
