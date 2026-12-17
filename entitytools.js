@@ -25,8 +25,8 @@ PF.registerExtension({
     mk('et_block_string',{out:'String',lines:[['coordonnées du bloc %1 en texte',[B]]],j:b=>[`HEntityTools.blockToString(${jv(b,'BLOCK','Any')})`,A]});
     // Positions : les blocs joueur correspondants existent déjà dans Monde/Joueur.
     mk('et_entity_location',{out:'Location',tip:'Pour les joueurs, utilisez le bloc natif « position de joueur » (mc_loc_of).',lines:[['position de l’entité (hors joueur) %1',[ 'v:ENTITY:Entity' ]]],j:b=>[`HEntityTools.entityLocation(${jv(b,'ENTITY','Any')})`,A]});
-    mk('et_entity_teleport',{tip:'Téléporte une entité non-joueur. Pour un joueur, utilisez le bloc natif « téléporter joueur à ».',lines:[['téléporter l’entité (hors joueur) %1 à la position %2',['v:ENTITY:Entity','v:LOCATION:Location']]],j:b=>`HEntityTools.teleportEntity(${jv(b,'ENTITY','Any')},${jv(b,'LOCATION','Location')});\\n`});
-    mk('et_drop_item_at',{lines:[['faire apparaître l’objet %1 à la position %2',[I,'v:LOCATION:Location']]],j:b=>`HEntityTools.dropItemAt(${jv(b,'ITEM','Any')},${jv(b,'LOCATION','Location')});\\n`});
+    mk('et_entity_teleport',{tip:'Téléporte une entité non-joueur. Pour un joueur, utilisez le bloc natif « téléporter joueur à ».',lines:[['téléporter l’entité (hors joueur) %1 à la position %2',['v:ENTITY:Entity','v:LOCATION:Location']]],j:b=>`HEntityTools.teleportEntity(${jv(b,'ENTITY','Any')},${jv(b,'LOCATION','Location')});\n`});
+    mk('et_drop_item_at',{lines:[['faire apparaître l’objet %1 à la position %2',[I,'v:LOCATION:Location']]],j:b=>`HEntityTools.dropItemAt(${jv(b,'ITEM','Any')},${jv(b,'LOCATION','Location')});\n`});
     mk('et_entity_name',{out:'String',lines:[['nom personnalisé de l’entité %1',[E]]],j:expr('customName')});
     mk('et_entity_set_name',{lines:[['définir le nom personnalisé de %1 à %2',[E,S]]],j:b=>`HEntityTools.setCustomName(${jv(b,'ENTITY','Any')},${jv(b,'TEXT','String')});\n`});
     mk('et_entity_flag',{out:'Boolean',lines:[['l’entité %1 est %2',[E,flag]]],j:b=>[`HEntityTools.flag(${jv(b,'ENTITY','Any')},${JSON.stringify(f(b,'FLAG'))})`,A]});
